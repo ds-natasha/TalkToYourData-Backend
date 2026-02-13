@@ -51,7 +51,7 @@ def get_metadata_details(db: Session, content_id: int) -> Optional[Dict[str, Any
     # Fetch episode info
     episode_sql = text("""
         SELECT id AS episode_id, title, tutorial_id, media_url, status, bunny_guid, content_type,
-        episode_number, created_at AS episode_created_at, updated_at AS episode_updated_at
+        episode_number, created_at AS episode_created_at, updated_at AS episode_updated_at, category
         FROM tutorial_episodes
         WHERE id = :id AND deleted_at IS NULL
         LIMIT 1

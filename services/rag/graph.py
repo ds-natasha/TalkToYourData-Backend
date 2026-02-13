@@ -8,6 +8,7 @@ from typing import TypedDict, Optional
 
 class RAGMessagesState(MessagesState):
     upload_id: Optional[str]
+    category: Optional[str]
     context: Optional[str]
 
 def build_rag_graph():
@@ -17,14 +18,19 @@ def build_rag_graph():
     def retrieval_node(state: RAGMessagesState):
         user_query = state["messages"][-1].content
         upload_id = state.get("upload_id")
+        category = state.get("category")
+        
+        print(f"DEBUG: Retrieval Node - query: {user_query}, upload_id: {upload_id}, category: {category}")
 
         context, _ = retrieve_context(
             user_query,
             sql_id=upload_id,
+            category=category,
         )
 
         return { "query": user_query, 
                 "sql_id": upload_id,
+                "category": category,
                 "context": context}
 
     # 🔹 2. LLM node (APPENDS AI message)

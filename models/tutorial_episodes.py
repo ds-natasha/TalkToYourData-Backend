@@ -28,6 +28,7 @@ class TutorialEpisodes(Base):
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
     transcript_path = Column(Text)
+    category = Column(String, default="Uncategorized")
 
 # from sqlalchemy import Column, Integer, String, Text, Boolean
 # from models.base import Base

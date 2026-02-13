@@ -168,6 +168,13 @@ def delete_upload(upload_id: UUID, db: Session = Depends(get_db)):
     db.delete(upload)
     db.commit()
 
+    # Delete from ChromaDB
+    try:
+        chroma = ChromaDBService()
+        chroma.delete_document(str(upload_id))
+    except Exception as e:
+        print(f"Failed to delete from ChromaDB: {e}")
+
     return {"message": "Upload deleted successfully"}
 
 

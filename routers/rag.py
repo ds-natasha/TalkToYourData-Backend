@@ -18,11 +18,13 @@ graph = build_rag_graph()
 
 class ChatRequest(BaseModel):
     query: str
+    category: Optional[str] = None  # Use query for RAG filtering by category
 
 
 async def stream_answer_sse(
     query: str,
     upload_id: Optional[str],
+    category: Optional[str],  # Add category argument
     config: dict,
     is_new_conversation: bool,
     new_checkpoint_id: Optional[str],
@@ -39,6 +41,7 @@ async def stream_answer_sse(
     input_state = {
         "messages": [HumanMessage(content=query)],
         "upload_id": upload_id,
+        "category": category, # Pass category to graph state
     }
 
     # ✅ Correct LangGraph call
@@ -62,7 +65,7 @@ async def stream_answer_sse(
             f"data: {json.dumps({'type': 'content', 'content': content})}\n\n"
         )
 
-        await asyncio.sleep(0.2)
+
 
     yield f"data: {json.dumps({'type': 'end'})}\n\n"
 
@@ -87,9 +90,16 @@ async def chat_stream_endpoint(
         }
     }
 
+    # If filtering by category, ignore upload_id (which might be a placeholder like "category")
+    if request.category:
+        upload_id = None
+
+    print(f"DEBUG: RAG Endpoint received - content_id: {upload_id}, category: {request.category}")
+
     generator = stream_answer_sse(
         query=request.query,
         upload_id=upload_id,
+        category=request.category, # Pass category from request
         config=config,
         is_new_conversation=is_new_conversation,
         new_checkpoint_id=new_checkpoint_id,

@@ -29,6 +29,7 @@ class LinkRequest(BaseModel):
     title: str = ""
     subtitle: str = ""
     description: str = ""
+    category: str = "Uncategorized"
 
 # def sanitize_text(text: str) -> str:
 #     if not text:
@@ -272,6 +273,7 @@ async def upload_file(
     title: str = Form(""),
     subtitle: str = Form(""),
     description: str = Form(""),
+    category: str = Form("Uncategorized"),
     background_tasks: BackgroundTasks = None,
     db: Session = Depends(get_db)
 ):
@@ -299,6 +301,7 @@ async def upload_file(
         description=description,
         content_type=content_type,
         media_url=filename,
+        category=category,
         status="pending"
     )
     db.add(episode)
@@ -332,6 +335,7 @@ async def upload_link(
         description=req.description,
         content_type=1,   # YouTube video/audio
         media_url=req.url,
+        category=req.category,
         status="pending"
     )
 

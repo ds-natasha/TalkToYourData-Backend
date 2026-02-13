@@ -73,3 +73,52 @@ class ChromaDBService:
             })
 
         return output
+
+    def add_category_to_all(self, category_value: str = "Hubspot", batch_size: int = 200):
+        offset = 0
+        total_updated = 0
+
+        while True:
+            results = self.collection.get(
+                include=["metadatas"],
+                limit=batch_size,
+                offset=offset
+            )
+
+            ids = results["ids"]
+            metadatas = results["metadatas"]
+
+            if not ids:
+                break
+
+            updated_metadatas = []
+
+            for metadata in metadatas:
+                metadata = metadata or {}
+                metadata["category"] = category_value
+                updated_metadatas.append(metadata)
+
+            self.collection.update(
+                ids=ids,
+                metadatas=updated_metadatas
+            )
+
+            total_updated += len(ids)
+            offset += batch_size
+
+        print(f"✅ Updated {total_updated} embeddings with category='{category_value}'")
+
+    def delete_document(self, doc_id: str):
+        """
+        Deletes all embeddings related to a specific document ID.
+        Handles both 'sql_id' and 'episode_id' metadata keys due to inconsistency in codebase.
+        """
+        print(f"Deleting embeddings for document {doc_id}...")
+        try:
+            # Try deleting by sql_id (used by audio processor)
+            self.collection.delete(where={"sql_id": doc_id})
+            # Try deleting by episode_id (used by standard embedder)
+            self.collection.delete(where={"episode_id": doc_id})
+            print(f"✅ Successfully requested deletion for {doc_id} from ChromaDB")
+        except Exception as e:
+            print(f"❌ Error deleting document {doc_id} from ChromaDB: {e}")
